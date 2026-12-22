@@ -8,7 +8,8 @@ import { WHATSAPP_GATEWAY_PORT } from './domain/ports/whatsapp-gateway.port';
 import { SupabaseWhatsappSessionRepository } from './infrastructure/persistence/supabase-whatsapp-session.repository';
 import { SupabaseWhatsappMessageRepository } from './infrastructure/persistence/supabase-whatsapp-message.repository';
 import { BaileysSessionManager } from './infrastructure/baileys/baileys-session.manager';
-import { OutboundMessageConsumer } from './infrastructure/messaging/outbound-message.consumer';
+// ROJO COMMENT REDIS
+// import { OutboundMessageConsumer } from './infrastructure/messaging/outbound-message.consumer';
 
 import { StartSessionHandler } from './application/commands/start-session.command';
 import { LogoutSessionHandler } from './application/commands/logout-session.command';
@@ -27,7 +28,8 @@ const QueryHandlers = [GetSessionStatusHandler];
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,
-    OutboundMessageConsumer,
+    // ROJO COMMENT REDIS
+    // OutboundMessageConsumer,
     {
       provide: WHATSAPP_SESSION_REPOSITORY,
       useClass: SupabaseWhatsappSessionRepository,

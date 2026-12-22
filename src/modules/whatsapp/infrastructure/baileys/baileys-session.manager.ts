@@ -23,7 +23,8 @@ import pino from "pino";
 import { v4 as uuidv4 } from "uuid";
 
 import { SupabaseService } from "@shared/database/supabase/supabase.service";
-import { RedisService } from "@shared/cache/redis/redis.service";
+// ROJO COMMENT REDIS
+// import { RedisService } from "@shared/cache/redis/redis.service";
 import {
   IWhatsappGatewayPort,
   SendMessageResult,
@@ -60,7 +61,8 @@ export class BaileysSessionManager
 
   constructor(
     private readonly supabaseService: SupabaseService,
-    private readonly redisService: RedisService,
+    // ROJO COMMENT REDIS
+    // private readonly redisService: RedisService,
     private readonly configService: ConfigService,
     @Inject(WHATSAPP_SESSION_REPOSITORY)
     private readonly sessionRepository: IWhatsappSessionRepositoryPort,
@@ -102,10 +104,11 @@ export class BaileysSessionManager
     for (const [sessionKey, entry] of this.sessions.entries()) {
       try {
         entry.socket.end(undefined);
-        await this.redisService.releaseLock(
-          `whatsapp:lock:session:${sessionKey}`,
-          entry.lockToken,
-        );
+        // ROJO COMMENT REDIS
+        // await this.redisService.releaseLock(
+        //   `whatsapp:lock:session:${sessionKey}`,
+        //   entry.lockToken,
+        // );
       } catch (err) {
         this.logger.error(`Error closing socket for ${sessionKey}`, err);
       }
@@ -129,14 +132,16 @@ export class BaileysSessionManager
       );
     }
 
-    const lockKey = `whatsapp:lock:session:${sessionKey}`;
-    const lockToken = await this.redisService.acquireLock(lockKey, 30000);
-    console.log("REVIEW lockToken: ", JSON.stringify(lockToken));
-    if (!lockToken) {
-      throw new ConflictException(
-        `Session '${sessionKey}' is locked by another replica/instance.`,
-      );
-    }
+    // ROJO COMMENT REDIS
+    // const lockKey = `whatsapp:lock:session:${sessionKey}`;
+    // const lockToken = await this.redisService.acquireLock(lockKey, 30000);
+    // console.log("REVIEW lockToken: ", JSON.stringify(lockToken));
+    // if (!lockToken) {
+    //   throw new ConflictException(
+    //     `Session '${sessionKey}' is locked by another replica/instance.`,
+    //   );
+    // }
+    const lockToken = "local";
 
     try {
       // Registrar o actualizar metadata de la sesión en Supabase
@@ -145,7 +150,8 @@ export class BaileysSessionManager
       await this.sessionRepository.upsertSession(aggregate);
       await this.initializeSocket(sessionKey, lockToken, 0);
     } catch (error) {
-      await this.redisService.releaseLock(lockKey, lockToken);
+      // ROJO COMMENT REDIS
+      // await this.redisService.releaseLock(lockKey, lockToken);
       throw error;
     }
   }
@@ -256,10 +262,11 @@ export class BaileysSessionManager
               disconnectReason: "LOGGED_OUT",
             },
           );
-          await this.redisService.releaseLock(
-            `whatsapp:lock:session:${sessionKey}`,
-            lockToken,
-          );
+          // ROJO COMMENT REDIS
+          // await this.redisService.releaseLock(
+          //   `whatsapp:lock:session:${sessionKey}`,
+          //   lockToken,
+          // );
           return;
         }
 
@@ -297,10 +304,11 @@ export class BaileysSessionManager
             SessionConnectionStatus.DISCONNECTED,
             { disconnectReason: `MAX_RETRIES_EXCEEDED: ${reasonText}` },
           );
-          await this.redisService.releaseLock(
-            `whatsapp:lock:session:${sessionKey}`,
-            lockToken,
-          );
+          // ROJO COMMENT REDIS
+          // await this.redisService.releaseLock(
+          //   `whatsapp:lock:session:${sessionKey}`,
+          //   lockToken,
+          // );
         }
       }
     });
@@ -342,10 +350,11 @@ export class BaileysSessionManager
         entry.socket.end(undefined);
       }
       await entry.clearAuthData();
-      await this.redisService.releaseLock(
-        `whatsapp:lock:session:${sessionKey}`,
-        entry.lockToken,
-      );
+      // ROJO COMMENT REDIS
+      // await this.redisService.releaseLock(
+      //   `whatsapp:lock:session:${sessionKey}`,
+      //   entry.lockToken,
+      // );
       this.sessions.delete(sessionKey);
     }
 

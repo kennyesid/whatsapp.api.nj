@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { SupabaseModule } from '@shared/database/supabase/supabase.module';
-import { RedisModule } from '@shared/cache/redis/redis.module';
-import { RabbitMqModule } from '@shared/messaging/rabbitmq/rabbitmq.module';
+// ROJO COMMENT REDIS
+// import { RedisModule } from '@shared/cache/redis/redis.module';
+// ROJO COMMENT REDIS
+// import { RabbitMqModule } from '@shared/messaging/rabbitmq/rabbitmq.module';
 import { WhatsappModule } from '@modules/whatsapp/whatsapp.module';
 
 @Module({
@@ -12,8 +14,10 @@ import { WhatsappModule } from '@modules/whatsapp/whatsapp.module';
       envFilePath: ['.env'],
     }),
     SupabaseModule,
-    RedisModule,
-    RabbitMqModule,
+    // ROJO COMMENT REDIS
+    // RedisModule,
+    // ROJO COMMENT REDIS
+    // RabbitMqModule,
     WhatsappModule,
   ],
 })
