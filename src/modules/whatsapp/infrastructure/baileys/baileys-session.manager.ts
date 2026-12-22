@@ -27,6 +27,7 @@ import { SupabaseService } from "@shared/database/supabase/supabase.service";
 // import { RedisService } from "@shared/cache/redis/redis.service";
 import {
   IWhatsappGatewayPort,
+  SendDocumentMessagePayload,
   SendMessageResult,
   SendTextMessagePayload,
 } from "../../domain/ports/whatsapp-gateway.port";
@@ -417,6 +418,76 @@ export class BaileysSessionManager
       );
       throw new BadRequestException(
         `WhatsApp rejected the message: ${(error as Error).message}`,
+      );
+    }
+  }
+
+  async sendDocumentMessage(
+    payload: SendDocumentMessagePayload,
+  ): Promise<SendMessageResult> {
+    const entry = this.sessions.get(payload.sessionKey);
+    if (!entry) {
+      throw new NotFoundException(
+        `Session '${payload.sessionKey}' is not active on this node.`,
+      );
+    }
+
+    if (!entry.socket.user) {
+      throw new BadRequestException(
+        `Session '${payload.sessionKey}' is not yet authenticated.`,
+      );
+    }
+
+    // Acepta base64 puro o un Data URL ("data:application/pdf;base64,....")
+    const commaIndex = payload.documentBase64.indexOf(",");
+    const rawBase64 =
+      commaIndex >= 0
+        ? payload.documentBase64.slice(commaIndex + 1)
+        : payload.documentBase64;
+
+    const documentBuffer = Buffer.from(rawBase64, "base64");
+    if (documentBuffer.length === 0) {
+      throw new BadRequestException(
+        "The provided documentBase64 is empty or not valid base64.",
+      );
+    }
+
+    const phoneVo = PhoneNumberVO.create(payload.toPhoneNumber);
+    const targetJid = phoneVo.toJid();
+
+    try {
+      const sentMsg = await entry.socket.sendMessage(targetJid, {
+        document: documentBuffer,
+        mimetype: payload.mimetype ?? "application/pdf",
+        fileName: payload.fileName,
+        caption: payload.caption,
+      });
+      const messageUid = sentMsg?.key?.id ?? uuidv4();
+
+      await this.messageRepository.saveMessage({
+        messageUid,
+        sessionKey: payload.sessionKey,
+        remoteJid: targetJid,
+        direction: "OUTBOUND",
+        messageType: "DOCUMENT",
+        content: payload.caption ?? payload.fileName,
+        mediaUrl: payload.fileName,
+        deliveryStatus: "SENT",
+        rawPayload: sentMsg as unknown as Record<string, unknown>,
+      });
+
+      return {
+        messageUid,
+        remoteJid: targetJid,
+        status: "SENT",
+      };
+    } catch (error) {
+      this.logger.error(
+        `[${payload.sessionKey}] Failed sending document to ${targetJid}`,
+        error,
+      );
+      throw new BadRequestException(
+        `WhatsApp rejected the document: ${(error as Error).message}`,
       );
     }
   }

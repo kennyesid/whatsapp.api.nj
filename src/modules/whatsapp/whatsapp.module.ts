@@ -14,12 +14,13 @@ import { BaileysSessionManager } from './infrastructure/baileys/baileys-session.
 import { StartSessionHandler } from './application/commands/start-session.command';
 import { LogoutSessionHandler } from './application/commands/logout-session.command';
 import { SendMessageHandler } from './application/commands/send-message.command';
+import { SendDocumentHandler } from './application/commands/send-document.command';
 import { GetSessionStatusHandler } from './application/queries/get-session-status.query';
 
 import { WhatsappSessionsV1Controller } from './infrastructure/http/controllers/whatsapp-sessions.v1.controller';
 import { WhatsappMessagesV1Controller } from './infrastructure/http/controllers/whatsapp-messages.v1.controller';
 
-const CommandHandlers = [StartSessionHandler, LogoutSessionHandler, SendMessageHandler];
+const CommandHandlers = [StartSessionHandler, LogoutSessionHandler, SendMessageHandler, SendDocumentHandler];
 const QueryHandlers = [GetSessionStatusHandler];
 
 @Module({

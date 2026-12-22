@@ -6,6 +6,15 @@ export interface SendTextMessagePayload {
   text: string;
 }
 
+export interface SendDocumentMessagePayload {
+  sessionKey: string;
+  toPhoneNumber: string;
+  documentBase64: string;
+  fileName: string;
+  caption?: string;
+  mimetype?: string;
+}
+
 export interface SendMessageResult {
   messageUid: string;
   remoteJid: string;
@@ -16,5 +25,6 @@ export interface IWhatsappGatewayPort {
   startSession(sessionKey: string, webhookUrl?: string | null): Promise<void>;
   logoutSession(sessionKey: string): Promise<void>;
   sendTextMessage(payload: SendTextMessagePayload): Promise<SendMessageResult>;
+  sendDocumentMessage(payload: SendDocumentMessagePayload): Promise<SendMessageResult>;
   isSessionConnected(sessionKey: string): boolean;
 }

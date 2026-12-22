@@ -6,7 +6,9 @@ import {
   // SendBulkMessagesRequestDto,
   SendMessageRequestDto,
 } from '../dtos/send-message.dto';
+import { SendDocumentRequestDto } from '../dtos/send-document.dto';
 import { SendMessageCommand } from '../../../application/commands/send-message.command';
+import { SendDocumentCommand } from '../../../application/commands/send-document.command';
 // ROJO COMMENT REDIS
 // import { RabbitMqService } from '@shared/messaging/rabbitmq/rabbitmq.service';
 
@@ -26,6 +28,25 @@ export class WhatsappMessagesV1Controller {
   async sendMessage(@Body() dto: SendMessageRequestDto) {
     return this.commandBus.execute(
       new SendMessageCommand(dto.sessionKey, dto.toPhoneNumber, dto.text),
+    );
+  }
+
+  @Post('doc')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Envía un documento (PDF) en base64 de forma síncrona',
+  })
+  @ApiResponse({ status: 201, description: 'Documento enviado y registrado en Supabase' })
+  async sendDocument(@Body() dto: SendDocumentRequestDto) {
+    return this.commandBus.execute(
+      new SendDocumentCommand(
+        dto.sessionKey,
+        dto.toPhoneNumber,
+        dto.documentBase64,
+        dto.fileName,
+        dto.caption,
+        dto.mimetype,
+      ),
     );
   }
 
