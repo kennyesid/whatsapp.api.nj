@@ -1,0 +1,51 @@
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { CommandBus } from '@nestjs/cqrs';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  SendBulkMessagesRequestDto,
+  SendMessageRequestDto,
+} from '../dtos/send-message.dto';
+import { SendMessageCommand } from '../../../application/commands/send-message.command';
+import { RabbitMqService } from '@shared/messaging/rabbitmq/rabbitmq.service';
+
+@ApiTags('WhatsApp Messages (v1)')
+@Controller('v1/whatsapp/messages')
+export class WhatsappMessagesV1Controller {
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly rabbitMqService: RabbitMqService,
+  ) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Envía un mensaje de texto directo de forma síncrona' })
+  @ApiResponse({ status: 201, description: 'Mensaje enviado y registrado en Supabase' })
+  async sendMessage(@Body() dto: SendMessageRequestDto) {
+    return this.commandBus.execute(
+      new SendMessageCommand(dto.sessionKey, dto.toPhoneNumber, dto.text),
+    );
+  }
+
+  @Post('bulk')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Encola mensajes masivos en RabbitMQ con Publisher Confirms y Rate Limiting',
+  })
+  async sendBulkMessages(@Body() dto: SendBulkMessagesRequestDto) {
+    const queuedIds: string[] = [];
+
+    for (const item of dto.messages) {
+      const msgId = await this.rabbitMqService.publishOutboundMessage({
+        sessionKey: dto.sessionKey,
+        toPhoneNumber: item.toPhoneNumber,
+        text: item.text,
+      });
+      queuedIds.push(msgId);
+    }
+
+    return {
+      queuedCount: queuedIds.length,
+      messageIds: queuedIds,
+    };
+  }
+}

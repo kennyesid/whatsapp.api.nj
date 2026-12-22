@@ -1,0 +1,7 @@
+export enum SessionConnectionStatus {
+  DISCONNECTED = 'DISCONNECTED',
+  CONNECTING = 'CONNECTING',
+  QR_READY = 'QR_READY',
+  CONNECTED = 'CONNECTED',
+  LOGGED_OUT = 'LOGGED_OUT',
+}
